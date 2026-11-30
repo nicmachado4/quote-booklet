@@ -14,27 +14,33 @@ body{font-family:var(--f);font-weight:var(--w);letter-spacing:var(--ls);color:#2
 #q{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:12vh 9vw 14vh;box-sizing:border-box;overflow-y:auto;cursor:default;transition:opacity .2s}
 #q>div{max-width:34rem;margin:0 auto;width:100%}
 #t{display:block;white-space:pre-line;font-size:clamp(28px,7.2vw,44px);line-height:1.32;text-wrap:balance}
-#src{display:block;font-size:17px;line-height:1.4;margin-top:1.6em;opacity:0;transition:opacity .4s;color:#8b8478;font-style:italic}
-#src.on{opacity:1}#src a{color:inherit}
+#q>div{perspective:1200px}
+#card{display:grid;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+#card.flip{transform:rotateY(180deg)}
+#card>div{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#back{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;text-align:center;min-height:30vh}
+#src{font-size:clamp(20px,5vw,26px);line-height:1.4;color:#6f685c;font-style:italic}
+#src a{color:inherit;text-underline-offset:4px}
+#q.tap{cursor:pointer}
 #hint{position:fixed;bottom:4vh;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.14em;text-transform:lowercase;color:#b3ab9c;transition:opacity .4s;pointer-events:none}
 </style></head><body>
-<div id="q"><div><span id="t"></span><span id="src"></span></div></div>
+<div id="q"><div><div id="card"><div id="front"><span id="t"></span></div><div id="back"><span id="src"></span></div></div></div></div>
 <div id="hint">swipe to see more</div>
 <script>
 const F=new URLSearchParams(location.search).get('font');if(F)document.body.className=F;
 let Q=[],i=0,HAS=false;
-const t=document.getElementById('t'),s=document.getElementById('src'),h=document.getElementById('hint'),q_=document.getElementById('q');
+const card=document.getElementById('card'),t=document.getElementById('t'),s=document.getElementById('src'),h=document.getElementById('hint'),q_=document.getElementById('q');
 function show(){const q=Q[i];t.textContent=q.text;t.style.fontSize=q.text.length>400?'clamp(18px,4.4vw,22px)':q.text.length>200?'clamp(20px,5vw,26px)':q.text.length>100?'clamp(24px,6vw,34px)':'';
- s.classList.remove('on');s.innerHTML='';HAS=!!(q.author||q.url);
+ card.classList.remove('flip');s.innerHTML='';HAS=!!(q.author||q.url);q_.classList.toggle('tap',HAS);
  if(HAS){const a=q.url?document.createElement('a'):document.createElement('span');if(q.url){a.href=q.url;a.target='_blank';a.rel='noopener'}
   a.textContent=[q.author,q.handle].filter(Boolean).join(' ')+(q.date?', '+q.date:'');s.appendChild(a)}
  h.style.opacity=i<Q.length-1?1:0;q_.scrollTop=0}
-q_.onclick=e=>{if(HAS&&e.target.tagName!='A')s.classList.toggle('on')};
+q_.onclick=e=>{if(HAS&&e.target.tagName!='A')card.classList.toggle('flip')};
 function go(d){const n=i+d;if(n<0||n>=Q.length)return;i=n;show()}
 addEventListener('keydown',e=>{if(e.key=='ArrowLeft'||e.key=='ArrowUp')go(-1);if(e.key=='ArrowRight'||e.key=='ArrowDown')go(1)});
 let sx=0,sy=0;addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
 addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
  if(Math.max(Math.abs(dx),Math.abs(dy))<50)return;
  go((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1)});
-fetch('data/quotes.json').then(r=>r.json()).then(d=>{Q=d;i=Math.min(+location.hash.slice(1)||0,Q.length-1);show();if(location.search.includes('open'))s.classList.add('on')});
+fetch('data/quotes.json').then(r=>r.json()).then(d=>{Q=d;i=Math.min(+location.hash.slice(1)||0,Q.length-1);show();if(location.search.includes('open'))card.classList.add('flip')});
 </script></body></html>
