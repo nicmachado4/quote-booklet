@@ -22,9 +22,12 @@ body{font-family:var(--f);font-weight:var(--w);letter-spacing:var(--ls);color:#2
 #src{font-size:clamp(20px,5vw,26px);line-height:1.4;color:#6f685c;font-style:italic}
 #src a{color:inherit;text-underline-offset:4px}
 #q.tap{cursor:pointer}
+#toast{position:fixed;top:5vh;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.12em;color:#b3ab9c;opacity:0;transition:opacity .5s;pointer-events:none}
+#toast.on{opacity:1}
 #hint{position:fixed;bottom:4vh;left:0;right:0;text-align:center;font-size:13px;letter-spacing:.14em;text-transform:lowercase;color:#b3ab9c;transition:opacity .4s;pointer-events:none}
 </style></head><body>
 <div id="q"><div><div id="card"><div id="front"><span id="t"></span></div><div id="back"><span id="src"></span></div></div></div></div>
+<div id="toast">no source</div>
 <div id="hint">swipe to see more</div>
 <script>
 const F=new URLSearchParams(location.search).get('font');if(F)document.body.className=F;
@@ -35,7 +38,7 @@ function show(){const q=Q[i];t.textContent=q.text;t.style.fontSize=q.text.length
  if(HAS){const a=q.url?document.createElement('a'):document.createElement('span');if(q.url){a.href=q.url;a.target='_blank';a.rel='noopener'}
   a.textContent=[q.author,q.handle].filter(Boolean).join(' ')+(q.date?', '+q.date:'');s.appendChild(a)}
  h.style.opacity=i<Q.length-1?1:0;q_.scrollTop=0}
-q_.onclick=e=>{if(HAS&&e.target.tagName!='A')card.classList.toggle('flip')};
+let tt;q_.onclick=e=>{if(HAS){if(e.target.tagName!='A')card.classList.toggle('flip')}else{const o=document.getElementById('toast');o.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>o.classList.remove('on'),1400)}};
 function go(d){const n=i+d;if(n<0||n>=Q.length)return;i=n;show()}
 addEventListener('keydown',e=>{if(e.key=='ArrowLeft'||e.key=='ArrowUp')go(-1);if(e.key=='ArrowRight'||e.key=='ArrowDown')go(1)});
 let sx=0,sy=0;addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
